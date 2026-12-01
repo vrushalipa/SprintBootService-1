@@ -3,7 +3,7 @@ kind: Deployment
 
 metadata:
   name: springboot-app
-  namespace: dev
+ 
 
 spec:
   replicas: 2
