@@ -32,10 +32,10 @@ spec:
         env:
 
         - name: DB_HOST
-          value: mydb.xxxxx.ap-south-1.rds.amazonaws.com
+          value: "database-2.ctsqcqcyelgb.us-east-2.rds.amazonaws.com"
 
         - name: DB_USER
-          value: admin
+          value: "admin"
 
         - name: DB_PASSWORD
-          value: password
+          value: "Vrushali111"
