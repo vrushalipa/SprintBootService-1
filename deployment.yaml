@@ -3,7 +3,7 @@ kind: Deployment
 
 metadata:
   name: springboot-app
-  namwsapce: dev
+  namespace: dev
 
 spec:
   replicas: 2
