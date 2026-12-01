@@ -26,17 +26,11 @@ pipeline {
   stage('Push ECR') {
    steps {
     sh '''
-    aws ecr get-login-password \
-    --region us-east-1 \
-    | docker login \
-    --username AWS \
-    --password-stdin 621715857751.dkr.ecr.us-east-1.amazonaws.com
+    aws ecr get-login-password --region us-east-2 | docker login --username AWS --password-stdin 861023264130.dkr.ecr.us-east-2.amazonaws.com
+	
+	docker tag nov_ecr_2026:latest 861023264130.dkr.ecr.us-east-2.amazonaws.com/nov_ecr_2026:latest
 
-    docker tag springboot-app:v1 \
-    621715857751.dkr.ecr.us-east-1.amazonaws.com/ecr-repository:v1
-
-    docker push \
-    621715857751.dkr.ecr.us-east-1.amazonaws.com/ecr-repository:v1
+    docker push 861023264130.dkr.ecr.us-east-2.amazonaws.com/nov_ecr_2026:latest
     '''
    }
   }
@@ -48,7 +42,7 @@ pipeline {
             credentialsId: 'AWS-credentials'
         ]]) {
             sh '''
-            export AWS_REGION=us-east-1
+            export AWS_REGION=us-east-2
             export KUBECONFIG=/var/lib/jenkins/.kube/config
 
             aws sts get-caller-identity
