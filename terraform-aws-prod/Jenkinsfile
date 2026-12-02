@@ -10,8 +10,6 @@ pipeline {
 
     environment {
 
-        AWS_ACCESS_KEY_ID     = credentials('AKIA4Q6H4LWBCMVM6QFZ')
-        AWS_SECRET_ACCESS_KEY = credentials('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')
 
         AWS_DEFAULT_REGION    = 'us-east-2'
 
