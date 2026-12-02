@@ -1,0 +1,232 @@
+terraform-aws-prod/
+│
+├── bootstrap/
+│   ├── main.tf
+│   ├── variables.tf
+│   ├── outputs.tf
+│   └── versions.tf
+│
+├── environments/
+│   │
+│   ├── dev/
+│   │   ├── main.tf
+│   │   ├── variables.tf
+│   │   ├── outputs.tf
+│   │   ├── terraform.tfvars
+│   │   ├── provider.tf
+│   │   └── backend.tf
+│   │
+│   ├── qa/
+│   │   ├── main.tf
+│   │   ├── variables.tf
+│   │   ├── outputs.tf
+│   │   ├── terraform.tfvars
+│   │   ├── provider.tf
+│   │   └── backend.tf
+│   │
+│   ├── stg/
+│   │   ├── main.tf
+│   │   ├── variables.tf
+│   │   ├── outputs.tf
+│   │   ├── terraform.tfvars
+│   │   ├── provider.tf
+│   │   └── backend.tf
+│   │
+│   └── prod/
+│       ├── main.tf
+│       ├── variables.tf
+│       ├── outputs.tf
+│       ├── terraform.tfvars
+│       ├── provider.tf
+│       └── backend.tf
+│
+├── modules/
+│
+│   ├── networking/
+│   │
+│   │   ├── vpc/
+│   │   │   ├── main.tf
+│   │   │   ├── variables.tf
+│   │   │   ├── outputs.tf
+│   │   │   ├── locals.tf
+│   │   │   └── versions.tf
+│   │   │
+│   │   ├── nat-gateway/
+│   │   │   ├── main.tf
+│   │   │   ├── variables.tf
+│   │   │   └── outputs.tf
+│   │   │
+│   │   ├── route-tables/
+│   │   │   ├── main.tf
+│   │   │   ├── variables.tf
+│   │   │   └── outputs.tf
+│   │   │
+│   │   ├── internet-gateway/
+│   │   │   ├── main.tf
+│   │   │   ├── variables.tf
+│   │   │   └── outputs.tf
+│   │   │
+│   │   ├── subnet/
+│   │   │   ├── main.tf
+│   │   │   ├── variables.tf
+│   │   │   └── outputs.tf
+│   │   │
+│   │   └── vpc-endpoints/
+│   │       ├── main.tf
+│   │       ├── variables.tf
+│   │       └── outputs.tf
+│   │
+│   ├── security/
+│   │
+│   │   ├── security-groups/
+│   │   │   ├── main.tf
+│   │   │   ├── variables.tf
+│   │   │   └── outputs.tf
+│   │   │
+│   │   ├── iam/
+│   │   │   ├── main.tf
+│   │   │   ├── policies.tf
+│   │   │   ├── variables.tf
+│   │   │   └── outputs.tf
+│   │   │
+│   │   ├── kms/
+│   │   │   ├── main.tf
+│   │   │   ├── alias.tf
+│   │   │   ├── variables.tf
+│   │   │   └── outputs.tf
+│   │   │
+│   │   ├── secrets-manager/
+│   │   │   ├── main.tf
+│   │   │   ├── secret-version.tf
+│   │   │   ├── variables.tf
+│   │   │   └── outputs.tf
+│   │   │
+│   │   └── waf/
+│   │       ├── main.tf
+│   │       ├── rules.tf
+│   │       ├── variables.tf
+│   │       └── outputs.tf
+│   │
+│   ├── compute/
+│   │
+│   │   ├── launch-template/
+│   │   │   ├── main.tf
+│   │   │   ├── userdata.sh
+│   │   │   ├── variables.tf
+│   │   │   └── outputs.tf
+│   │   │
+│   │   ├── alb/
+│   │   │   ├── main.tf
+│   │   │   ├── listener.tf
+│   │   │   ├── target-group.tf
+│   │   │   ├── variables.tf
+│   │   │   └── outputs.tf
+│   │   │
+│   │   ├── asg/
+│   │   │   ├── main.tf
+│   │   │   ├── policies.tf
+│   │   │   ├── scheduled-actions.tf
+│   │   │   ├── variables.tf
+│   │   │   └── outputs.tf
+│   │   │
+│   │   └── bastion/
+│   │       ├── main.tf
+│   │       ├── variables.tf
+│   │       └── outputs.tf
+│   │
+│   ├── database/
+│   │
+│   │   ├── rds/
+│   │   │   ├── main.tf
+│   │   │   ├── subnet-group.tf
+│   │   │   ├── parameter-group.tf
+│   │   │   ├── option-group.tf
+│   │   │   ├── variables.tf
+│   │   │   └── outputs.tf
+│   │   │
+│   │   └── dynamodb/
+│   │       ├── main.tf
+│   │       ├── autoscaling.tf
+│   │       ├── variables.tf
+│   │       └── outputs.tf
+│   │
+│   ├── storage/
+│   │
+│   │   └── s3/
+│   │       ├── main.tf
+│   │       ├── versioning.tf
+│   │       ├── lifecycle.tf
+│   │       ├── encryption.tf
+│   │       ├── policy.tf
+│   │       ├── variables.tf
+│   │       └── outputs.tf
+│   │
+│   ├── messaging/
+│   │
+│   │   └── sns/
+│   │       ├── main.tf
+│   │       ├── subscription.tf
+│   │       ├── variables.tf
+│   │       └── outputs.tf
+│   │
+│   ├── monitoring/
+│   │
+│   │   ├── cloudwatch/
+│   │   │   ├── alarms.tf
+│   │   │   ├── dashboard.tf
+│   │   │   ├── log-groups.tf
+│   │   │   ├── variables.tf
+│   │   │   └── outputs.tf
+│   │   │
+│   │   └── cloudtrail/
+│   │       ├── main.tf
+│   │       ├── variables.tf
+│   │       └── outputs.tf
+│   │
+│   ├── dns/
+│   │
+│   │   ├── route53/
+│   │   │   ├── main.tf
+│   │   │   ├── records.tf
+│   │   │   ├── variables.tf
+│   │   │   └── outputs.tf
+│   │   │
+│   │   └── acm/
+│   │       ├── main.tf
+│   │       ├── validation.tf
+│   │       ├── variables.tf
+│   │       └── outputs.tf
+│   │
+│   └── shared/
+│       │
+│       ├── tags/
+│       │   ├── locals.tf
+│       │   └── outputs.tf
+│       │
+│       └── random-password/
+│           ├── main.tf
+│           └── outputs.tf
+│
+├── scripts/
+│   ├── bootstrap.sh
+│   ├── deploy.sh
+│   ├── destroy.sh
+│   └── validate.sh
+│
+├── .github/
+│   └── workflows/
+│       ├── terraform-plan.yml
+│       ├── terraform-apply.yml
+│       ├── terraform-destroy.yml
+│       └── security-scan.yml
+│
+├── docs/
+│   ├── architecture.png
+│   ├── networking.md
+│   ├── deployment.md
+│   └── disaster-recovery.md
+│
+├── versions.tf
+├── providers.tf
+├── README.md
+└── .gitignore
