@@ -1,1 +1,4 @@
-jsdfhj
+resource "aws_sns_topic" "alerts" {
+
+  name = "prod-alerts"
+}
