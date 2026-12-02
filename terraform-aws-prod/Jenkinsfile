@@ -160,7 +160,7 @@ pipeline {
                 subject: "SUCCESS: Terraform Deployment",
                 body: "Infrastructure deployed successfully",
                 to: "vrushalipatil2998@gmail.com"
-                to: "sayalijoshi1008@gmail.com"
+         
             )
         }
 
@@ -172,7 +172,7 @@ pipeline {
                 subject: "FAILED: Terraform Deployment",
                 body: "Please check Jenkins logs",
                 to: "vrushalipatil2998@gmail.com"
-                to: "sayalijoshi1008@gmail.com"
+               
             )
         }
 
