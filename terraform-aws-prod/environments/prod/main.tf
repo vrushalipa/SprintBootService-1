@@ -1,3 +1,4 @@
+
 provider "aws" {
   region = var.aws_region
 }
@@ -29,8 +30,7 @@ module "vpc" {
 }
 
 module "security_group" {
-
-  source = "../../modules/security-group"
+  source = "../../modules/security_group"
 
   vpc_id = module.vpc.vpc_id
 }
@@ -40,40 +40,31 @@ module "s3" {
 }
 
 module "dynamodb" {
-  source = "../../modules/dynamodb"
+  source = "../../modules/dynamo-DB"
 }
 
 module "rds" {
-
   source = "../../modules/rds"
 
   private_db_subnets = module.vpc.private_db_subnets
-
-  rds_sg = module.security_group.rds_sg
-
-  db_password = var.db_password
+  rds_sg             = module.security_group.rds_sg
+  db_password        = var.db_password
 }
 
 module "alb" {
-
   source = "../../modules/alb"
 
   public_subnets = module.vpc.public_subnets
-
-  alb_sg = module.security_group.alb_sg
-
-  vpc_id = module.vpc.vpc_id
+  alb_sg         = module.security_group.alb_sg
+  vpc_id         = module.vpc.vpc_id
 }
 
 module "asg" {
-
   source = "../../modules/asg"
 
   private_app_subnets = module.vpc.private_app_subnets
-
-  app_sg = module.security_group.app_sg
-
-  target_group_arn = module.alb.target_group_arn
+  app_sg              = module.security_group.app_sg
+  target_group_arn    = module.alb.target_group_arn
 }
 
 module "sns" {
@@ -81,10 +72,9 @@ module "sns" {
 }
 
 module "route53" {
-
   source = "../../modules/route53"
 
-  alb_dns = module.alb.alb_dns
-
+  alb_dns     = module.alb.alb_dns
   alb_zone_id = module.alb.alb_zone_id
 }
+
