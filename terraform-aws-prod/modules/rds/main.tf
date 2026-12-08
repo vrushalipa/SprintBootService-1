@@ -1,4 +1,4 @@
-dfhuyresource "aws_db_subnet_group" "db" {
+resource "aws_db_subnet_group" "db" {
 
   name = "prod-db-group"
 
