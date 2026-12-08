@@ -1,131 +1,125 @@
+
 pipeline {
 
     agent any
 
     options {
         timestamps()
-
         buildDiscarder(logRotator(numToKeepStr: '10'))
+        skipDefaultCheckout(true)
     }
 
     environment {
 
+        AWS_DEFAULT_REGION = 'us-east-2'
 
-        AWS_DEFAULT_REGION    = 'us-east-2'
+        TF_IN_AUTOMATION = 'true'
 
-        TF_IN_AUTOMATION      = "true"
-
-        WORKING_DIR           = "environments/prod"
+        WORKING_DIR = 'terraform-aws-prod'
     }
 
     stages {
 
         stage('Checkout') {
-
             steps {
-
                 git branch: 'master',
-                url: 'https://github.com/vrushalipa/SprintBootService-1.git'
+                    url: 'https://github.com/vrushalipa/SprintBootService-1.git'
+            }
+        }
+
+        stage('Check Terraform Files') {
+            steps {
+                dir("${WORKING_DIR}") {
+                    sh '''
+                        echo "Checking Terraform configuration..."
+
+                        pwd
+                        ls -la
+
+                        test -f backend.tf
+                        test -f environments/prod/main.tf
+                        test -f environments/prod/terraform.tfvars
+
+                        echo "Terraform files found successfully"
+                    '''
+                }
             }
         }
 
         stage('Terraform Version') {
-
             steps {
-
-                sh '''
-                terraform version
-                '''
+                sh 'terraform version'
             }
         }
 
         stage('Terraform Format') {
-
             steps {
-
                 dir("${WORKING_DIR}") {
-
                     sh '''
-                    terraform fmt -recursive -check
+                        terraform fmt -recursive -check
                     '''
                 }
             }
         }
 
         stage('Terraform Validate') {
-
             steps {
-
                 dir("${WORKING_DIR}") {
-
                     sh '''
-                    terraform init -backend=false
-                    terraform validate
+                        terraform init -backend=false -input=false
+                        terraform validate
                     '''
                 }
             }
         }
 
         stage('TFLint') {
-
             steps {
-
                 dir("${WORKING_DIR}") {
-
                     sh '''
-                    tflint
+                        tflint --init
+                        tflint
                     '''
                 }
             }
         }
 
         stage('Checkov Security Scan') {
-
             steps {
-
                 dir("${WORKING_DIR}") {
-
                     sh '''
-                    checkov -d .
+                        /opt/checkov/bin/checkov -d . --framework terraform
                     '''
                 }
             }
         }
 
         stage('Terraform Init') {
-
             steps {
-
                 dir("${WORKING_DIR}") {
-
                     sh '''
-                    terraform init
+                        terraform init -input=false
                     '''
                 }
             }
         }
 
         stage('Terraform Plan') {
-
             steps {
-
                 dir("${WORKING_DIR}") {
-
                     sh '''
-                    terraform plan \
-                    -var-file=terraform.tfvars \
-                    -out=tfplan
+                        terraform plan \
+                        -input=false \
+                        -var-file=environments/prod/terraform.tfvars \
+                        -out=tfplan
                     '''
                 }
             }
         }
 
         stage('Manual Approval') {
-
             steps {
-
                 timeout(time: 1, unit: 'HOURS') {
-
                     input(
                         message: 'Approve Terraform Apply?',
                         ok: 'Deploy'
@@ -135,13 +129,10 @@ pipeline {
         }
 
         stage('Terraform Apply') {
-
             steps {
-
                 dir("${WORKING_DIR}") {
-
                     sh '''
-                    terraform apply -auto-approve tfplan
+                        terraform apply -input=false -auto-approve tfplan
                     '''
                 }
             }
@@ -151,31 +142,26 @@ pipeline {
     post {
 
         success {
-
             echo 'Terraform deployment completed successfully'
 
             emailext(
                 subject: "SUCCESS: Terraform Deployment",
                 body: "Infrastructure deployed successfully",
                 to: "vrushalipatil2998@gmail.com"
-         
             )
         }
 
         failure {
-
             echo 'Terraform deployment failed'
 
             emailext(
                 subject: "FAILED: Terraform Deployment",
                 body: "Please check Jenkins logs",
                 to: "vrushalipatil2998@gmail.com"
-               
             )
         }
 
         always {
-
             cleanWs()
         }
     }
