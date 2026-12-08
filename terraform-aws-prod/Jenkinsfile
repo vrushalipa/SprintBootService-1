@@ -1,6 +1,5 @@
 
 pipeline {
-
     agent any
 
     options {
@@ -10,12 +9,9 @@ pipeline {
     }
 
     environment {
-
         AWS_DEFAULT_REGION = 'us-east-2'
-
         TF_IN_AUTOMATION = 'true'
-
-        WORKING_DIR = 'terraform-aws-prod'
+        WORKING_DIR = 'terraform-aws-prod/environments/prod'
     }
 
     stages {
@@ -29,14 +25,13 @@ pipeline {
 
         stage('Check Terraform Files') {
             steps {
-                dir("${WORKING_DIR}") {
+                dir('terraform-aws-prod') {
                     sh '''
                         echo "Checking Terraform configuration..."
-
                         pwd
                         ls -la
 
-                        test -f backend.tf
+                        test -f environments/prod/backend.tf
                         test -f environments/prod/main.tf
                         test -f environments/prod/terraform.tfvars
 
@@ -54,10 +49,8 @@ pipeline {
 
         stage('Terraform Format') {
             steps {
-                dir("${WORKING_DIR}") {
-                    sh '''
-                        terraform fmt -recursive -check
-                    '''
+                dir('terraform-aws-prod') {
+                    sh 'terraform fmt -recursive -check'
                 }
             }
         }
@@ -86,7 +79,7 @@ pipeline {
 
         stage('Checkov Security Scan') {
             steps {
-                dir("${WORKING_DIR}") {
+                dir('terraform-aws-prod') {
                     sh '''
                         /opt/checkov/bin/checkov -d . --framework terraform
                     '''
@@ -97,9 +90,7 @@ pipeline {
         stage('Terraform Init') {
             steps {
                 dir("${WORKING_DIR}") {
-                    sh '''
-                        terraform init -input=false
-                    '''
+                    sh 'terraform init -input=false'
                 }
             }
         }
@@ -109,9 +100,9 @@ pipeline {
                 dir("${WORKING_DIR}") {
                     sh '''
                         terraform plan \
-                        -input=false \
-                        -var-file=environments/prod/terraform.tfvars \
-                        -out=tfplan
+                            -input=false \
+                            -var-file=terraform.tfvars \
+                            -out=tfplan
                     '''
                 }
             }
@@ -132,7 +123,9 @@ pipeline {
             steps {
                 dir("${WORKING_DIR}") {
                     sh '''
-                        terraform apply -input=false -auto-approve tfplan
+                        terraform apply \
+                            -input=false \
+                            -auto-approve tfplan
                     '''
                 }
             }
@@ -140,14 +133,13 @@ pipeline {
     }
 
     post {
-
         success {
             echo 'Terraform deployment completed successfully'
 
             emailext(
-                subject: "SUCCESS: Terraform Deployment",
-                body: "Infrastructure deployed successfully",
-                to: "vrushalipatil2998@gmail.com"
+                subject: 'SUCCESS: Terraform Deployment',
+                body: 'Infrastructure deployed successfully',
+                to: 'vrushalipatil2998@gmail.com'
             )
         }
 
@@ -155,9 +147,9 @@ pipeline {
             echo 'Terraform deployment failed'
 
             emailext(
-                subject: "FAILED: Terraform Deployment",
-                body: "Please check Jenkins logs",
-                to: "vrushalipatil2998@gmail.com"
+                subject: 'FAILED: Terraform Deployment',
+                body: 'Please check Jenkins logs',
+                to: 'vrushalipatil2998@gmail.com'
             )
         }
 
@@ -166,3 +158,4 @@ pipeline {
         }
     }
 }
+
