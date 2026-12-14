@@ -14,7 +14,7 @@ pipeline {
         AWS_REGION = 'us-east-2'
         TF_IN_AUTOMATION = 'true'
 
-        TERRAFORM_DIR = 'environments/prod'
+        TERRAFORM_DIR = 'aws-infra/environments/prod'
     }
 
     stages {
@@ -174,7 +174,11 @@ pipeline {
 
         always {
 
-            cleanWs()
+            script {
+            if (getContext(hudson.FilePath) != null) {
+                cleanWs()
+            }
+        }
         }
     }
 }
