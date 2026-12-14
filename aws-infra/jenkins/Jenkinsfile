@@ -1,0 +1,180 @@
+hpipeline {
+
+    agent any
+
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+        buildDiscarder(logRotator(numToKeepStr: '20'))
+        ansiColor('xterm')
+    }
+
+    environment {
+
+        AWS_REGION = 'us-east-2'
+        TF_IN_AUTOMATION = 'true'
+
+        TERRAFORM_DIR = 'environments/prod'
+    }
+
+    stages {
+
+        stage('Checkout') {
+
+            steps {
+
+                git(
+                    branch: 'master',
+                    credentialsId: 'github-ssh-key',
+                    url: 'https://github.com/vrushalipa/SprintBootService-1.git'
+                )
+            }
+        }
+
+        stage('Terraform Version') {
+
+            steps {
+
+                sh '''
+                terraform version
+                '''
+            }
+        }
+
+        stage('Terraform Init') {
+
+            steps {
+
+                dir("${TERRAFORM_DIR}") {
+
+                    sh '''
+                    terraform init \
+                    -upgrade
+                    '''
+                }
+            }
+        }
+
+        stage('Terraform Format Check') {
+
+            steps {
+
+                sh '''
+                terraform fmt \
+                -recursive \
+                -check
+                '''
+            }
+        }
+
+        stage('Terraform Validate') {
+
+            steps {
+
+                dir("${TERRAFORM_DIR}") {
+
+                    sh '''
+                    terraform validate
+                    '''
+                }
+            }
+        }
+
+        stage('TFLint') {
+
+            steps {
+
+                sh '''
+                tflint --recursive
+                '''
+            }
+        }
+
+        stage('TFSEC Security Scan') {
+
+            steps {
+
+                sh '''
+                tfsec .
+                '''
+            }
+        }
+
+        stage('Checkov Security Scan') {
+
+            steps {
+
+                sh '''
+                checkov -d .
+                '''
+            }
+        }
+
+        stage('Terraform Plan') {
+
+            steps {
+
+                dir("${TERRAFORM_DIR}") {
+
+                    sh '''
+                    terraform plan \
+                    -var-file=terraform.tfvars \
+                    -out=tfplan
+                    '''
+                }
+            }
+        }
+
+        stage('Production Approval') {
+
+            steps {
+
+                timeout(time: 30, unit: 'MINUTES') {
+
+                    input(
+                        message: 'Approve Production Deployment?',
+                        ok: 'Deploy'
+                    )
+                }
+            }
+        }
+
+        stage('Terraform Apply') {
+
+            steps {
+
+                dir("${TERRAFORM_DIR}") {
+
+                    sh '''
+                    terraform apply \
+                    -auto-approve \
+                    tfplan
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+
+        success {
+
+            echo 'Terraform deployment completed successfully'
+        }
+
+        failure {
+
+            echo 'Terraform deployment failed'
+        }
+
+        unstable {
+
+            echo 'Terraform deployment unstable'
+        }
+
+        always {
+
+            cleanWs()
+        }
+    }
+}
